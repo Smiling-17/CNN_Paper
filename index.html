@@ -12,10 +12,9 @@
     <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
     <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
 
-    <!-- FONTS (Load qua Link để ổn định hơn) -->
+    <!-- FONTS -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Sử dụng Merriweather cho tiêu đề (Hỗ trợ tiếng Việt rất tốt) và Inter cho nội dung -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Merriweather:ital,wght@0,300;0,400;0,700;0,900;1,400&display=swap&subset=vietnamese" rel="stylesheet">
     
     <style>
@@ -26,7 +25,6 @@
             -moz-osx-font-smoothing: grayscale;
         }
         
-        /* Sử dụng !important để ghi đè class font-serif của Tailwind */
         h1, h2, h3, h4 { 
             font-family: 'Merriweather', serif !important; 
         }
@@ -43,7 +41,6 @@
             cursor: crosshair;
         }
 
-        /* Hiệu ứng focus cho input */
         input[type=range] {
             height: 6px;
             border-radius: 5px;
@@ -51,7 +48,6 @@
             transition: opacity .2s;
         }
         
-        /* Tooltip tính toán */
         .math-breakdown {
             font-family: 'Courier New', monospace;
             font-size: 12px;
@@ -69,12 +65,12 @@
                 <p class="text-sm text-slate-500">Phân tích bài báo của O'Shea & Nash (2015)</p>
             </div>
             <div class="hidden md:block text-xs font-mono text-slate-400 bg-slate-100 px-2 py-1 rounded">
-                Interactive Paper Explainer v2.4 (Fixed Fonts)
+                Interactive Paper Explainer v3.0 (Full Pipeline)
             </div>
         </div>
     </header>
 
-    <main class="max-w-6xl mx-auto px-6 py-12 space-y-24">
+    <main class="max-w-7xl mx-auto px-4 py-12 space-y-24">
 
         <!-- SECTION: Ý TƯỞNG CỐT LÕI -->
         <section class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
@@ -106,82 +102,117 @@
         <!-- SECTION 2: MÔ PHỎNG TƯƠNG TÁC (PLAYGROUND) -->
         <section id="playground" class="scroll-mt-20">
             <div class="mb-8 border-b border-slate-200 pb-8">
-                <span class="text-purple-600 font-bold tracking-wider uppercase text-xs">Mô phỏng tương tác</span>
-                <h2 class="text-3xl font-serif font-bold mt-2">Cơ chế Cửa sổ trượt & Phép nhân chập</h2>
-                <p class="text-slate-600 mt-2 max-w-3xl">
-                    Hãy di chuột qua ảnh Input để xem phép tính diễn ra. Giá trị Output được tính bằng tổng của tích từng cặp điểm ảnh (Input) và trọng số tương ứng (Kernel).
+                <span class="text-purple-600 font-bold tracking-wider uppercase text-xs">Mô phỏng Pipeline</span>
+                <h2 class="text-3xl font-serif font-bold mt-2">Chuỗi xử lý: Input ➔ Conv ➔ Max Pool</h2>
+                <p class="text-slate-600 mt-2 max-w-4xl">
+                    Quan sát dữ liệu đi qua toàn bộ quy trình: Từ ảnh gốc, qua lớp <strong>Tích chập (Conv)</strong> để trích xuất đặc trưng, sau đó ngay lập tức qua lớp <strong>Max Pooling</strong> để giảm kích thước.
+                    Di chuột vào <strong>Input</strong> để thấy hiệu ứng dây chuyền.
                 </p>
             </div>
 
-            <div class="glass-panel p-6 rounded-2xl">
+            <div class="glass-panel p-6 rounded-2xl transition-colors duration-500" id="mainPanel">
                 <!-- Bảng điều khiển -->
-                <div class="flex flex-wrap gap-8 mb-8 p-6 bg-slate-50/80 rounded-xl border border-slate-200">
-                    <div class="flex flex-col space-y-3 w-full md:w-1/4">
-                        <label class="font-bold text-slate-700 flex justify-between text-sm">
-                            <span>Stride (S)</span>
-                            <span id="strideVal" class="text-purple-600 font-mono">1</span>
+                <div class="flex flex-wrap gap-6 mb-8 p-5 bg-white/50 rounded-xl border border-slate-200 items-center">
+                    <!-- Conv Controls -->
+                    <div class="flex flex-col space-y-2 w-full md:w-1/5">
+                        <label class="font-bold text-slate-700 flex justify-between text-xs uppercase tracking-wide">
+                            <span>Kernel (K)</span> <span id="kernelVal" class="text-blue-600 font-mono">3</span>
                         </label>
-                        <input type="range" id="strideRange" min="1" max="3" step="1" value="1" class="w-full accent-purple-600 cursor-pointer">
-                        <p class="text-[10px] text-slate-500 uppercase tracking-wide">Bước nhảy của Kernel</p>
-                    </div>
-                    
-                    <div class="flex flex-col space-y-3 w-full md:w-1/4">
-                        <label class="font-bold text-slate-700 flex justify-between text-sm">
-                            <span>Zero Padding (Z)</span>
-                            <span id="padVal" class="text-purple-600 font-mono">0</span>
-                        </label>
-                        <input type="range" id="padRange" min="0" max="2" step="1" value="0" class="w-full accent-purple-600 cursor-pointer">
-                        <p class="text-[10px] text-slate-500 uppercase tracking-wide">Mở rộng viền ảnh</p>
+                        <input type="range" id="kernelRange" min="3" max="5" step="1" value="3" class="w-full accent-blue-600 cursor-pointer">
                     </div>
 
-                    <div class="flex flex-col justify-center w-full md:w-1/3 md:border-l md:pl-8 border-slate-200">
-                        <button onclick="randomizeKernel()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-2 px-4 rounded shadow-sm text-sm transition">
-                            🎲 Đổi Kernel Ngẫu nhiên
+                    <div class="flex flex-col space-y-2 w-full md:w-1/5">
+                        <label class="font-bold text-slate-700 flex justify-between text-xs uppercase tracking-wide">
+                            <span>Stride Conv (S)</span> <span id="strideVal" class="text-blue-600 font-mono">1</span>
+                        </label>
+                        <input type="range" id="strideRange" min="1" max="2" step="1" value="1" class="w-full accent-blue-600 cursor-pointer">
+                    </div>
+                    
+                    <div class="flex flex-col space-y-2 w-full md:w-1/5">
+                        <label class="font-bold text-slate-700 flex justify-between text-xs uppercase tracking-wide">
+                            <span>Padding (P)</span> <span id="padVal" class="text-blue-600 font-mono">1</span>
+                        </label>
+                        <input type="range" id="padRange" min="0" max="2" step="1" value="1" class="w-full accent-blue-600 cursor-pointer">
+                    </div>
+
+                    <div class="h-10 w-px bg-slate-300 mx-2 hidden md:block"></div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex items-center gap-4">
+                        <button onclick="randomizeKernel()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold py-2 px-3 rounded shadow-sm text-xs transition whitespace-nowrap">
+                            🎲 Đổi Kernel
                         </button>
+                        <div class="text-[10px] text-slate-500 bg-slate-100 px-3 py-2 rounded-lg border border-slate-200">
+                            <strong>Lưu ý:</strong> Max Pooling cố định 2x2, Stride 2 (Theo Paper)
+                        </div>
                     </div>
                 </div>
 
-                <!-- Khu vực Canvas Chính -->
-                <div class="flex flex-col lg:flex-row justify-center items-start gap-8 relative">
+                <!-- Khu vực Canvas Chuỗi -->
+                <div class="flex flex-col lg:flex-row justify-between items-center gap-4 relative overflow-x-auto pb-4">
                     
-                    <!-- Lưới Input -->
-                    <div class="flex flex-col items-center group">
-                        <h4 class="font-bold text-slate-400 text-xs tracking-widest mb-3">ẢNH ĐẦU VÀO (Input)</h4>
-                        <div class="canvas-container shadow-2xl shadow-blue-900/5 rounded-lg">
-                            <canvas id="inputCanvas" width="300" height="300" class="border border-slate-200 rounded-lg bg-white"></canvas>
+                    <!-- 1. INPUT -->
+                    <div class="flex flex-col items-center min-w-[200px]">
+                        <h4 class="font-bold text-slate-500 text-xs tracking-widest mb-2">1. INPUT IMAGE</h4>
+                        <div class="canvas-container shadow-lg shadow-slate-200 rounded-lg">
+                            <canvas id="inputCanvas" width="220" height="220" class="border border-slate-300 rounded-lg bg-white"></canvas>
                         </div>
-                        <p class="mt-2 text-[10px] text-slate-400">Giá trị: 0-9</p>
+                        <p class="mt-2 text-[10px] text-slate-400 font-mono">Size: 8x8</p>
                     </div>
 
-                    <!-- KERNEL (Trọng số) -->
-                    <div class="flex flex-col items-center justify-center pt-12 lg:pt-24">
-                        <div class="text-[10px] font-mono text-slate-400 mb-2">NHÂN VỚI (Convolution)</div>
-                        <div id="kernelGrid" class="grid grid-cols-3 gap-1 p-2 bg-slate-100 rounded border border-slate-300 shadow-inner">
-                            <!-- Kernel Cells generated by JS -->
-                        </div>
-                        <div class="text-[10px] font-mono text-slate-400 mt-2">KERNEL 3x3</div>
-                        <div class="text-2xl text-slate-300 mt-2">=</div>
+                    <!-- Arrow 1 -->
+                    <div class="flex flex-col items-center justify-center text-blue-500">
+                        <div class="text-[10px] font-bold mb-1">CONV</div>
+                        <svg class="w-6 h-6 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"></path></svg>
+                        <div class="text-[9px] mt-1 bg-blue-50 px-1 rounded border border-blue-100 font-mono">Kernel 3x3</div>
                     </div>
 
-                    <!-- Lưới Output -->
-                    <div class="flex flex-col items-center group">
-                        <h4 class="font-bold text-slate-400 text-xs tracking-widest mb-3">BẢN ĐỒ ĐẶC TRƯNG (Output)</h4>
-                        <div class="canvas-container shadow-2xl shadow-orange-900/5 rounded-lg">
-                            <canvas id="outputCanvas" width="300" height="300" class="border border-slate-200 rounded-lg bg-slate-50"></canvas>
+                    <!-- 2. FEATURE MAP (CONV OUTPUT) -->
+                    <div class="flex flex-col items-center min-w-[200px]">
+                        <h4 class="font-bold text-blue-600 text-xs tracking-widest mb-2">2. FEATURE MAP</h4>
+                        <div class="canvas-container shadow-lg shadow-blue-100 rounded-lg relative">
+                            <canvas id="convCanvas" width="220" height="220" class="border border-blue-200 rounded-lg bg-slate-50"></canvas>
+                            <!-- Highlight Box for Pooling visualization (Overlay) -->
+                            <div id="poolOverlay" class="absolute pointer-events-none border-2 border-green-500 bg-green-500/10 hidden transition-all duration-75"></div>
                         </div>
-                        <div id="outputDimDisplay" class="mt-3 font-mono text-xs bg-slate-800 text-white px-3 py-1 rounded-full shadow-lg">
-                            Kích thước: ? x ?
+                        <div id="convDimDisplay" class="mt-2 text-[10px] text-blue-500 font-mono font-bold">Size: ?x?</div>
+                    </div>
+
+                    <!-- Arrow 2 -->
+                    <div class="flex flex-col items-center justify-center text-green-600">
+                        <div class="text-[10px] font-bold mb-1">POOL</div>
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 5l7 7-7 7M5 5l7 7-7 7"></path></svg>
+                        <div class="text-[9px] mt-1 bg-green-50 px-1 rounded border border-green-100 font-mono">Max 2x2</div>
+                    </div>
+
+                    <!-- 3. POOLED OUTPUT -->
+                    <div class="flex flex-col items-center min-w-[150px]">
+                        <h4 class="font-bold text-green-600 text-xs tracking-widest mb-2">3. POOLED OUTPUT</h4>
+                        <div class="canvas-container shadow-lg shadow-green-100 rounded-lg">
+                            <canvas id="poolCanvas" width="160" height="160" class="border border-green-200 rounded-lg bg-white"></canvas>
                         </div>
+                        <div id="poolDimDisplay" class="mt-2 text-[10px] text-green-600 font-mono font-bold">Size: ?x?</div>
                     </div>
                     
                 </div>
 
-                <!-- Vùng hiển thị chi tiết phép tính -->
-                <div id="mathPanel" class="mt-8 p-4 bg-yellow-50 border border-yellow-200 rounded-lg hidden">
-                    <h4 class="font-bold text-yellow-800 text-xs uppercase mb-2">Chi tiết phép tính tại vị trí đang chọn:</h4>
-                    <div class="font-mono text-sm text-yellow-900 overflow-x-auto whitespace-nowrap">
-                        <div id="mathFormula" class="mb-2"></div>
-                        <div id="mathResult" class="font-bold text-lg"></div>
+                <!-- Vùng hiển thị Kernel & Chi tiết phép tính -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+                    <!-- Kernel View -->
+                    <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 flex flex-col items-center justify-center">
+                        <div class="text-xs font-bold text-slate-400 mb-2 uppercase">Kernel Weights</div>
+                        <div id="kernelGrid" class="grid gap-1 bg-white p-2 rounded border border-slate-200 shadow-sm">
+                            <!-- JS Generated -->
+                        </div>
+                    </div>
+
+                    <!-- Math Breakdown -->
+                    <div id="mathPanel" class="bg-yellow-50 p-4 rounded-lg border border-yellow-200 hidden">
+                        <h4 class="font-bold text-xs uppercase text-yellow-800 mb-2">Chi tiết phép tính (Tích chập):</h4>
+                        <div class="font-mono text-sm text-yellow-900 overflow-x-auto whitespace-nowrap">
+                            <div id="mathFormula" class="mb-1">Di chuột lên ảnh Input...</div>
+                            <div id="mathResult" class="font-bold text-lg"></div>
+                        </div>
                     </div>
                 </div>
 
@@ -195,26 +226,17 @@
                 <div>
                     <h2 class="text-3xl font-serif font-bold mb-4">Kiến trúc tiêu chuẩn</h2>
                     <p class="text-slate-600 mb-6">
-                        Theo Hình 2 của bài báo, một kiến trúc CNN điển hình (ví dụ cho bộ dữ liệu MNIST) bao gồm chuỗi các lớp sau. 
-                        Chú ý rằng lớp <span class="font-bold text-slate-800">Pooling</span> thường đi ngay sau lớp Convolution + ReLU để giảm tải tính toán.
+                        Theo Hình 2 của bài báo, kiến trúc CNN xử lý dữ liệu theo dạng đường ống (pipeline): Dữ liệu từ <strong>Input</strong> được nhân với Kernel để tạo ra <strong>Feature Map</strong>, sau đó lập tức đi qua <strong>Pooling</strong> để nén thông tin lại.
                     </p>
                     <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                         <div class="mermaid text-center">
                             graph LR
-                            A[Đầu vào] --> B[Tích chập + ReLU]
-                            B --> C[Gộp (Pooling)]
-                            C --> D[Tích chập + ReLU]
-                            D --> E[Gộp (Pooling)]
-                            E --> F[Kết nối đầy đủ]
-                            F --> G((Phân loại))
+                            A[Input<br>8x8] -->|Conv 3x3| B[Feature Map<br>8x8]
+                            B -->|Max Pool 2x2| C[Pooled Map<br>4x4]
                             
                             style A fill:#f8fafc,stroke:#94a3b8
                             style B fill:#dbeafe,stroke:#3b82f6
                             style C fill:#dcfce7,stroke:#22c55e
-                            style D fill:#dbeafe,stroke:#3b82f6
-                            style E fill:#dcfce7,stroke:#22c55e
-                            style F fill:#f3e8ff,stroke:#a855f7
-                            style G fill:#ffe4e6,stroke:#f43f5e
                         </div>
                     </div>
                 </div>
@@ -226,14 +248,13 @@
                         <li class="flex gap-3">
                             <span class="font-bold text-amber-600">Quy tắc 1:</span>
                             <span>
-                                <strong>Xếp chồng các filter nhỏ (Stack small filters):</strong> Tác giả khuyên dùng chồng (stack) nhiều lớp convolution nhỏ (ví dụ 3x3) thay vì một lớp lớn (ví dụ 7x7). 
-                                <em>Lý do:</em> Nó tạo ra nhiều tính phi tuyến tính (non-linearity) hơn và giảm số lượng tham số trong khi vẫn giữ nguyên vùng cảm nhận (receptive field).
+                                <strong>Xếp chồng filter nhỏ:</strong> Tác giả khuyên dùng nhiều lớp convolution nhỏ (3x3) thay vì một lớp lớn.
                             </span>
                         </li>
                         <li class="flex gap-3">
-                            <span class="font-bold text-amber-600">Quy tắc 2:</span>
+                            <span class="font-bold text-amber-600">Quy tắc 2 (Pooling):</span>
                             <span>
-                                <strong>Kích thước Input:</strong> Nên chọn kích thước chia hết cho 2 nhiều lần (32, 64, 96, 128, 224) để thuận tiện cho việc giảm mẫu (downsampling) qua các lớp Pooling.
+                                <strong>Max Pooling chuẩn:</strong> Thường dùng cửa sổ 2x2 với bước trượt (stride) là 2. Điều này giúp giảm 75% kích thước dữ liệu (như mô phỏng ở trên).
                             </span>
                         </li>
                     </ul>
@@ -245,24 +266,21 @@
                 <h3 class="font-bold text-slate-400 text-xs uppercase tracking-widest">Chi tiết thành phần</h3>
                 
                 <div class="p-5 bg-white rounded-lg border border-slate-200 shadow-sm hover:border-blue-300 transition-colors">
-                    <h4 class="font-bold text-blue-600 text-lg mb-2">Lớp Tích chập (Conv)</h4>
-                    <p class="text-sm text-slate-600 mb-2">Trích xuất đặc trưng (Features).</p>
+                    <h4 class="font-bold text-blue-600 text-lg mb-2">1. Lớp Tích chập</h4>
+                    <p class="text-sm text-slate-600 mb-2">Trích xuất đặc trưng (cạnh, góc, màu sắc...).</p>
                     <p class="text-xs text-slate-500 border-t pt-2 border-slate-100">
-                        <strong>Siêu tham số:</strong> Độ sâu (Depth), Bước trượt (Stride), Đệm (Padding).
+                        Input nhân với Kernel.
                     </p>
                 </div>
 
                 <div class="p-5 bg-white rounded-lg border border-slate-200 shadow-sm hover:border-green-300 transition-colors">
-                    <h4 class="font-bold text-green-600 text-lg mb-2">Lớp Gộp (Pooling)</h4>
-                    <p class="text-sm text-slate-600 mb-2">Giảm chiều không gian (Downsampling) để giảm tham số và chống overfitting.</p>
-                    <p class="text-xs text-slate-500 border-t pt-2 border-slate-100">
-                        <strong>Phổ biến:</strong> Max-Pooling 2x2 (Stride 2).
-                    </p>
+                    <h4 class="font-bold text-green-600 text-lg mb-2">2. Lớp Pooling</h4>
+                    <p class="text-sm text-slate-600 mb-2">Giữ lại đặc trưng mạnh nhất, loại bỏ nhiễu và giảm kích thước.</p>
                 </div>
 
                 <div class="p-5 bg-white rounded-lg border border-slate-200 shadow-sm hover:border-purple-300 transition-colors">
-                    <h4 class="font-bold text-purple-600 text-lg mb-2">Kết nối đầy đủ (FC)</h4>
-                    <p class="text-sm text-slate-600 mb-2">Tầng quyết định cuối cùng. Hoạt động như ANN truyền thống để đưa ra điểm số phân loại.</p>
+                    <h4 class="font-bold text-purple-600 text-lg mb-2">3. Kết nối đầy đủ</h4>
+                    <p class="text-sm text-slate-600 mb-2">Tầng quyết định cuối cùng để phân loại.</p>
                 </div>
             </div>
         </section>
@@ -292,9 +310,6 @@
                             <div class="text-white font-bold">Ảnh màu nhỏ (64x64)</div>
                         </div>
                     </div>
-                    <p class="mt-6 text-xs text-slate-500 italic">
-                        *Nguồn dữ liệu: Mục 1.1 "Overfitting" của bài báo.
-                    </p>
                 </div>
                 <div class="h-64 bg-slate-800/50 rounded-xl p-4 border border-slate-700">
                     <canvas id="weightChart"></canvas>
@@ -314,15 +329,12 @@
                 <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                     <h3 class="text-lg font-bold text-slate-800 mb-3">1. Ngốn tài nguyên (Tiêu tốn bộ nhớ)</h3>
                     <p class="text-slate-600 text-sm mb-4">
-                        Đây là nhược điểm chí mạng được tác giả nhấn mạnh trong phần cuối của Mục 3. CNN tiêu tốn lượng bộ nhớ khổng lồ để lưu trữ các giá trị kích hoạt (activations) phục vụ cho quá trình lan truyền ngược (backpropagation).
+                        Đây là nhược điểm chí mạng. CNN tiêu tốn lượng bộ nhớ khổng lồ để lưu trữ các giá trị kích hoạt phục vụ cho quá trình lan truyền ngược.
                     </p>
                     <div class="bg-red-50 p-4 rounded border border-red-100">
-                        <p class="font-mono text-xs text-red-800 mb-1">VÍ DỤ THỰC TẾ (TỪ PAPER):</p>
+                        <p class="font-mono text-xs text-red-800 mb-1">VÍ DỤ THỰC TẾ:</p>
                         <p class="text-sm text-red-900 font-medium">
-                            Ảnh 227x227 <br>
-                            x 64 Kernels <br>
-                            = ~10 triệu kích hoạt <br>
-                            = <span class="text-xl font-bold">~70 MB</span> Bộ nhớ / Ảnh
+                            ~70 MB Bộ nhớ / Ảnh (với ảnh 227x227 và 64 Kernels)
                         </p>
                     </div>
                 </div>
@@ -331,13 +343,8 @@
                 <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
                     <h3 class="text-lg font-bold text-slate-800 mb-3">2. Độ nhạy của Siêu tham số</h3>
                     <p class="text-slate-600 text-sm mb-4">
-                        Thiết lập sai các tham số (Stride, Padding) không chỉ làm giảm độ chính xác mà còn có thể khiến mạng <strong>không thể chạy được</strong> (Crash) do lỗi kích thước hình học (Geometric Mismatch).
+                        Thiết lập sai các tham số (Stride, Padding) không chỉ làm giảm độ chính xác mà còn có thể khiến mạng <strong>không thể chạy được</strong> (Crash) do lỗi kích thước hình học.
                     </p>
-                    <ul class="text-sm text-slate-600 space-y-2 list-disc list-inside">
-                        <li>Nếu công thức output ra số lẻ (ví dụ 5.5 pixels), mạng sẽ lỗi.</li>
-                        <li>Việc chọn kích thước Kernel quá lớn sẽ phá hủy các đặc trưng cục bộ.</li>
-                        <li>Overfitting vẫn xảy ra nếu không có lớp Pooling hợp lý.</li>
-                    </ul>
                 </div>
             </div>
         </section>
@@ -350,30 +357,52 @@
 
     <!-- LOGIC SCRIPT -->
     <script>
-        // --- LOGIC MÔ PHỎNG CANVAS ---
+        // --- LOGIC PIPELINE CNN ---
+        
+        // Canvas Elements
         const inputCanvas = document.getElementById('inputCanvas');
-        const outputCanvas = document.getElementById('outputCanvas');
+        const convCanvas = document.getElementById('convCanvas');
+        const poolCanvas = document.getElementById('poolCanvas');
         const ctxIn = inputCanvas.getContext('2d');
-        const ctxOut = outputCanvas.getContext('2d');
-        const outputDimDisplay = document.getElementById('outputDimDisplay');
+        const ctxConv = convCanvas.getContext('2d');
+        const ctxPool = poolCanvas.getContext('2d');
+        
+        // UI Elements
+        const convDimDisplay = document.getElementById('convDimDisplay');
+        const poolDimDisplay = document.getElementById('poolDimDisplay');
         const mathPanel = document.getElementById('mathPanel');
         const mathFormula = document.getElementById('mathFormula');
         const mathResult = document.getElementById('mathResult');
         const kernelGrid = document.getElementById('kernelGrid');
+        const poolOverlay = document.getElementById('poolOverlay');
 
-        // Trạng thái cấu hình (Config State)
+        // Inputs
+        const kernelRange = document.getElementById('kernelRange');
+        const kernelVal = document.getElementById('kernelVal');
+        const strideRange = document.getElementById('strideRange');
+        const strideVal = document.getElementById('strideVal');
+        const padRange = document.getElementById('padRange');
+        const padVal = document.getElementById('padVal');
+
+        // Config State
         let config = {
-            inputSize: 7, 
-            cellSizeIn: 40,
+            inputSize: 8, // Tăng lên 8 cho đẹp
+            cellSize: 24, // Kích thước cell hiển thị
             kernelSize: 3,
             stride: 1,
-            padding: 0,
+            padding: 1,
+            
+            // Fixed Pool Params
+            poolSize: 2,
+            poolStride: 2,
+
             inputData: [],
-            kernelData: [], // Lưu trữ ma trận kernel (3x3)
-            outputData: []  // Lưu trữ kết quả output đã tính toán
+            kernelData: [], 
+            convData: [],
+            poolData: []
         };
 
-        // Hàm sinh ngẫu nhiên dữ liệu Input
+        // 1. INIT DATA
         function initInputData() {
             config.inputData = [];
             for(let y=0; y<config.inputSize; y++) {
@@ -385,21 +414,19 @@
             }
         }
 
-        // Hàm sinh ngẫu nhiên Kernel (Trọng số nhỏ từ -1 đến 2)
         function initKernelData() {
             config.kernelData = [];
-            kernelGrid.innerHTML = ''; // Clear display
-            
+            kernelGrid.innerHTML = ''; 
+            kernelGrid.style.gridTemplateColumns = `repeat(${config.kernelSize}, minmax(0, 1fr))`;
+
             for(let y=0; y<config.kernelSize; y++) {
                 let row = [];
                 for(let x=0; x<config.kernelSize; x++) {
-                    // Random kernel weight between -1 and 2 (simple integers for ease of calculation)
-                    const val = Math.floor(Math.random() * 4) - 1; 
+                    const val = Math.floor(Math.random() * 3) - 1; // -1, 0, 1
                     row.push(val);
                     
-                    // Render Visual Kernel Grid
                     const cell = document.createElement('div');
-                    cell.className = "w-8 h-8 flex items-center justify-center bg-white border border-slate-200 text-xs font-bold font-mono " + (val < 0 ? "text-red-500" : "text-blue-600");
+                    cell.className = "w-6 h-6 flex items-center justify-center bg-white border border-slate-200 text-[10px] font-bold font-mono " + (val < 0 ? "text-red-500" : "text-blue-600");
                     cell.innerText = val;
                     kernelGrid.appendChild(cell);
                 }
@@ -409,308 +436,377 @@
 
         function randomizeKernel() {
             initKernelData();
-            // Recalculate output immediately
-            calculateOutputData();
-            draw(-1, -1);
+            calculatePipeline();
+            drawAll();
         }
 
-        // Hàm tính toán Output Data (Convolution thực sự)
-        function calculateOutputData() {
+        // 2. CALCULATION PIPELINE
+        function calculatePipeline() {
+            // STEP 1: CONVOLUTION
             const paddedSize = config.inputSize + 2 * config.padding;
-            const outputDim = (config.inputSize - config.kernelSize + 2 * config.padding) / config.stride + 1;
+            const convDim = Math.floor((config.inputSize - config.kernelSize + 2 * config.padding) / config.stride) + 1;
             
-            // Check valid geometry
-            if (!Number.isInteger(outputDim)) {
-                config.outputData = null;
+            config.convData = [];
+
+            if (convDim <= 0) {
+                config.convData = null;
+                config.poolData = null;
                 return;
             }
 
-            // Create Padded Input Grid
+            // Create Padded Grid
             let paddedInput = [];
             for(let y=0; y<paddedSize; y++) {
                 let row = [];
                 for(let x=0; x<paddedSize; x++) {
-                    // Check bounds for padding (0) or actual data
                     const isPadding = 
                         x < config.padding || 
                         x >= (config.padding + config.inputSize) ||
                         y < config.padding || 
                         y >= (config.padding + config.inputSize);
                     
-                    if (isPadding) {
-                        row.push(0);
-                    } else {
-                        row.push(config.inputData[y - config.padding][x - config.padding]);
-                    }
+                    if (isPadding) row.push(0);
+                    else row.push(config.inputData[y - config.padding][x - config.padding]);
                 }
                 paddedInput.push(row);
             }
 
-            // Convolution Loop
-            config.outputData = [];
-            for(let y=0; y<outputDim; y++) {
-                let outRow = [];
-                for(let x=0; x<outputDim; x++) {
-                    // Top-left of the current window on padded input
+            // Conv Loop
+            for(let y=0; y<convDim; y++) {
+                let row = [];
+                for(let x=0; x<convDim; x++) {
                     const startX = x * config.stride;
                     const startY = y * config.stride;
-                    
                     let sum = 0;
-                    // Apply Kernel
+                    
                     for(let ky=0; ky<config.kernelSize; ky++) {
                         for(let kx=0; kx<config.kernelSize; kx++) {
-                            const inputVal = paddedInput[startY + ky][startX + kx];
-                            const kernelVal = config.kernelData[ky][kx];
-                            sum += inputVal * kernelVal;
+                            const val = paddedInput[startY+ky][startX+kx];
+                            const w = config.kernelData[ky][kx];
+                            sum += val * w;
                         }
                     }
-                    outRow.push(sum);
+                    row.push(sum);
                 }
-                config.outputData.push(outRow);
-            }
-        }
-
-        function draw(mouseX = -1, mouseY = -1) {
-            const paddedSize = config.inputSize + 2 * config.padding;
-            const outputDim = (config.inputSize - config.kernelSize + 2 * config.padding) / config.stride + 1;
-            const isValidGeometry = Number.isInteger(outputDim);
-
-            // Resize Input Canvas
-            const totalInWidth = paddedSize * config.cellSizeIn;
-            inputCanvas.width = totalInWidth;
-            inputCanvas.height = totalInWidth;
-            
-            // Resize Output Canvas (Dynamic Sizing)
-            let displayCellSizeOut = 0;
-            if(isValidGeometry) {
-                const cellSizeOut = (inputCanvas.width) / outputDim;
-                displayCellSizeOut = Math.min(cellSizeOut, 60);
-                outputCanvas.width = Math.max(outputDim * displayCellSizeOut, 1);
-                outputCanvas.height = Math.max(outputDim * displayCellSizeOut, 1);
-                outputDimDisplay.innerText = `Kích thước: ${outputDim} x ${outputDim}`;
-                outputDimDisplay.classList.remove('bg-red-500');
-                outputDimDisplay.classList.add('bg-slate-800');
-            } else {
-                outputCanvas.width = 300;
-                outputCanvas.height = 300;
-                outputDimDisplay.innerText = "LỖI: Sai Stride/Padding";
-                outputDimDisplay.classList.remove('bg-slate-800');
-                outputDimDisplay.classList.add('bg-red-500');
+                config.convData.push(row);
             }
 
-            // --- VẼ INPUT ---
-            ctxIn.clearRect(0,0, inputCanvas.width, inputCanvas.height);
-            ctxIn.font = "14px 'Inter', sans-serif"; // Update font with fallback
-            ctxIn.textAlign = "center";
-            ctxIn.textBaseline = "middle";
+            // STEP 2: MAX POOLING (from Conv Data)
+            const poolDim = Math.floor((convDim - config.poolSize) / config.poolStride) + 1;
+            config.poolData = [];
 
-            // Draw Padding Area
-            ctxIn.fillStyle = "#f1f5f9"; 
-            ctxIn.fillRect(0,0, inputCanvas.width, inputCanvas.height);
-
-            // Draw Active Data Area
-            const activeStart = config.padding * config.cellSizeIn;
-            const activeSize = config.inputSize * config.cellSizeIn;
-            ctxIn.fillStyle = "#ffffff";
-            ctxIn.fillRect(activeStart, activeStart, activeSize, activeSize);
-            ctxIn.strokeStyle = "#e2e8f0";
-            ctxIn.strokeRect(activeStart, activeStart, activeSize, activeSize);
-
-            // Vẽ các pixel số liệu Input
-            for(let y=0; y<config.inputSize; y++) {
-                for(let x=0; x<config.inputSize; x++) {
-                    const val = config.inputData[y][x];
-                    const drawX = (x + config.padding) * config.cellSizeIn;
-                    const drawY = (y + config.padding) * config.cellSizeIn;
-                    
-                    const intensity = 255 - (val * 15); 
-                    ctxIn.fillStyle = `rgb(${intensity}, ${intensity}, ${intensity})`;
-                    ctxIn.fillRect(drawX, drawY, config.cellSizeIn, config.cellSizeIn);
-                    
-                    ctxIn.strokeStyle = "#cbd5e1";
-                    ctxIn.strokeRect(drawX, drawY, config.cellSizeIn, config.cellSizeIn);
-
-                    ctxIn.fillStyle = val > 5 ? "white" : "black";
-                    ctxIn.fillText(val, drawX + config.cellSizeIn/2, drawY + config.cellSizeIn/2);
-                }
-            }
-
-            // --- XỬ LÝ CHUỘT (TƯƠNG TÁC) & VẼ KERNEL WINDOW ---
-            let activeOutputX = -1;
-            let activeOutputY = -1;
-            let detailFormula = "";
-            let detailResult = 0;
-
-            if (mouseX >= 0 && mouseY >= 0 && isValidGeometry) {
-                const gridX = Math.floor(mouseX / config.cellSizeIn);
-                const gridY = Math.floor(mouseY / config.cellSizeIn);
-
-                // Snap vào vị trí Stride gần nhất
-                let startX = Math.floor(gridX / config.stride) * config.stride;
-                let startY = Math.floor(gridY / config.stride) * config.stride;
-
-                const maxIndex = paddedSize - config.kernelSize;
-                if(startX > maxIndex) startX = Math.floor(maxIndex / config.stride) * config.stride;
-                if(startY > maxIndex) startY = Math.floor(maxIndex / config.stride) * config.stride;
-                if (startX < 0) startX = 0;
-                if (startY < 0) startY = 0;
-
-                // Lưu lại tọa độ output active
-                activeOutputX = startX / config.stride;
-                activeOutputY = startY / config.stride;
-
-                // Vẽ Khung Window Kernel (Khung xanh tím)
-                ctxIn.strokeStyle = "#7c3aed"; // Violet-600
-                ctxIn.lineWidth = 3;
-                const kernPx = config.kernelSize * config.cellSizeIn;
-                ctxIn.strokeRect(startX * config.cellSizeIn, startY * config.cellSizeIn, kernPx, kernPx);
-                ctxIn.fillStyle = "rgba(124, 58, 237, 0.1)";
-                ctxIn.fillRect(startX * config.cellSizeIn, startY * config.cellSizeIn, kernPx, kernPx);
-
-                // --- TẠO CHI TIẾT PHÉP TÍNH (MATH BREAKDOWN) ---
-                let formulaHTML = "<strong>Sum</strong> = ";
-                let sum = 0;
-                
-                // Duyệt qua kernel window
-                for(let ky=0; ky<config.kernelSize; ky++) {
-                    for(let kx=0; kx<config.kernelSize; kx++) {
-                        // Tọa độ trên lưới Padded Input
-                        const px = startX + kx;
-                        const py = startY + ky;
-
-                        // Lấy giá trị pixel (xử lý padding = 0)
-                        let pixelVal = 0;
-                        const isPadding = px < config.padding || px >= (config.padding + config.inputSize) || py < config.padding || py >= (config.padding + config.inputSize);
-                        
-                        if (!isPadding) {
-                            pixelVal = config.inputData[py - config.padding][px - config.padding];
-                        }
-                        
-                        const kernelVal = config.kernelData[ky][kx];
-                        sum += pixelVal * kernelVal;
-
-                        // Highlight cells tham gia tính toán (mờ)
-                        if (ky > 0 || kx > 0) formulaHTML += " + ";
-                        formulaHTML += `<span class="bg-slate-100 px-1 rounded border border-slate-300">(${pixelVal} × ${kernelVal})</span>`;
-                    }
-                }
-                detailFormula = formulaHTML;
-                detailResult = sum;
-
-                // Hiển thị Panel
-                mathPanel.classList.remove('hidden');
-                mathFormula.innerHTML = detailFormula;
-                mathResult.innerHTML = `= <span class="text-purple-600">${detailResult}</span>`;
-            } else {
-                 mathPanel.classList.add('hidden');
-            }
-
-
-            // --- VẼ OUTPUT ---
-            ctxOut.clearRect(0,0, outputCanvas.width, outputCanvas.height);
-            
-            if (!isValidGeometry) {
-                ctxOut.fillStyle = "#fee2e2";
-                ctxOut.fillRect(0,0, outputCanvas.width, outputCanvas.height);
-                ctxOut.fillStyle = "#991b1b";
-                ctxOut.font = "16px 'Inter', sans-serif";
-                ctxOut.textAlign = "center";
-                ctxOut.fillText("SAI KÍCH THƯỚC", outputCanvas.width/2, outputCanvas.height/2);
+            if (poolDim <= 0) {
+                config.poolData = null;
                 return;
             }
 
-            ctxOut.strokeStyle = "#e2e8f0";
-            ctxOut.lineWidth = 1;
-            ctxOut.font = "12px 'Inter', sans-serif";
-            ctxOut.textAlign = "center";
-            ctxOut.textBaseline = "middle";
+            for(let y=0; y<poolDim; y++) {
+                let row = [];
+                for(let x=0; x<poolDim; x++) {
+                    const startX = x * config.poolStride;
+                    const startY = y * config.poolStride;
+                    let maxVal = -Infinity;
 
-            // Tìm min/max để scale màu cho output
-            let maxVal = -999;
-            let minVal = 999;
-            if(config.outputData && config.outputData.length > 0) {
-                for(let r of config.outputData) {
-                    for(let c of r) {
-                        if(c > maxVal) maxVal = c;
-                        if(c < minVal) minVal = c;
+                    for(let ky=0; ky<config.poolSize; ky++) {
+                        for(let kx=0; kx<config.poolSize; kx++) {
+                            // Check bounds
+                            if(startY+ky < convDim && startX+kx < convDim) {
+                                const val = config.convData[startY+ky][startX+kx];
+                                if(val > maxVal) maxVal = val;
+                            }
+                        }
                     }
+                    if(maxVal === -Infinity) maxVal = 0;
+                    row.push(maxVal);
                 }
+                config.poolData.push(row);
             }
-            // Tránh chia cho 0
-            if (maxVal === minVal) maxVal = minVal + 1;
+        }
 
-            for(let y=0; y<outputDim; y++) {
-                for(let x=0; x<outputDim; x++) {
-                    const drawX = x * displayCellSizeOut;
-                    const drawY = y * displayCellSizeOut;
-                    
-                    // Lấy giá trị output
-                    let val = 0;
-                    if(config.outputData && config.outputData[y]) val = config.outputData[y][x];
+        // 3. DRAWING
+        function drawGrid(ctx, data, size, labelId, activeX = -1, activeY = -1, isPool = false) {
+            const canvas = ctx.canvas;
+            if (!data) {
+                ctx.clearRect(0,0, canvas.width, canvas.height);
+                ctx.fillStyle = "#fee2e2";
+                ctx.fillRect(0,0, canvas.width, canvas.height);
+                ctx.fillStyle = "#991b1b";
+                ctx.font = "14px Inter";
+                ctx.textAlign = "center";
+                ctx.textBaseline = "middle";
+                ctx.fillText("Invalid Size", canvas.width/2, canvas.height/2);
+                if(labelId) document.getElementById(labelId).innerText = "Error";
+                return;
+            }
 
-                    // Map màu Output (Xanh cho dương, Đỏ cho âm, Trắng cho 0)
+            const dim = data.length;
+            const cellSize = canvas.width / dim;
+            
+            if(labelId) document.getElementById(labelId).innerText = `Size: ${dim}x${dim}`;
+
+            ctx.clearRect(0,0, canvas.width, canvas.height);
+            ctx.strokeStyle = isPool ? "#dcfce7" : "#e2e8f0"; // light green vs slate
+            ctx.lineWidth = 1;
+            ctx.font = `${Math.min(12, cellSize/2.5)}px 'Inter', sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+
+            // Find min/max for coloring
+            let maxVal = -999, minVal = 999;
+            for(let r of data) for(let c of r) {
+                if(c > maxVal) maxVal = c;
+                if(c < minVal) minVal = c;
+            }
+            if(maxVal === minVal) maxVal = minVal + 1;
+
+            for(let y=0; y<dim; y++) {
+                for(let x=0; x<dim; x++) {
+                    const val = data[y][x];
+                    const drawX = x * cellSize;
+                    const drawY = y * cellSize;
+
+                    // Color logic
                     let bgColor = "#ffffff";
                     let textColor = "#000000";
-                    
-                    if (val > 0) {
-                        const alpha = Math.min(val / maxVal, 1) * 0.8 + 0.1; 
-                        bgColor = `rgba(34, 197, 94, ${alpha})`; // Green
-                        if (alpha > 0.5) textColor = "#ffffff";
-                    } else if (val < 0) {
-                        const alpha = Math.min(Math.abs(val) / Math.abs(minVal), 1) * 0.8 + 0.1;
-                        bgColor = `rgba(239, 68, 68, ${alpha})`; // Red
-                        if (alpha > 0.5) textColor = "#ffffff";
+
+                    if (!isPool) {
+                        // Input or Conv (Blue/Red heat)
+                         if (val > 0) {
+                            const alpha = Math.min(val / Math.max(10, maxVal), 1) * 0.8 + 0.1; 
+                            bgColor = `rgba(59, 130, 246, ${alpha})`; // Blue
+                            if (alpha > 0.5) textColor = "#ffffff";
+                        } else if (val < 0) {
+                            const alpha = Math.min(Math.abs(val) / Math.abs(minVal), 1) * 0.8 + 0.1;
+                            bgColor = `rgba(239, 68, 68, ${alpha})`; // Red
+                            if (alpha > 0.5) textColor = "#ffffff";
+                        } else {
+                            bgColor = "#f8fafc"; textColor = "#cbd5e1"; // 0 is slate
+                            if(data === config.inputData) { // Input specific (0-9 grayscale)
+                                const gray = 255 - (val * 20);
+                                bgColor = `rgb(${gray}, ${gray}, ${gray})`;
+                                textColor = val > 4 ? "white" : "black";
+                            }
+                        }
                     } else {
-                        bgColor = "#f8fafc"; // Slate-50 near white
-                        textColor = "#cbd5e1";
+                        // Pool (Green)
+                        const alpha = Math.min(Math.abs(val) / Math.max(10, Math.abs(maxVal)), 1) * 0.6 + 0.1;
+                        bgColor = `rgba(22, 163, 74, ${alpha})`;
+                        if (alpha > 0.5) textColor = "#ffffff";
                     }
 
-                    // Highlight Active Cell
-                    if (x === activeOutputX && y === activeOutputY) {
-                        ctxOut.fillStyle = "#f59e0b"; // Amber-500 highlight
-                        ctxOut.fillRect(drawX, drawY, displayCellSizeOut, displayCellSizeOut);
-                        ctxOut.fillStyle = "#ffffff";
-                        ctxOut.font = "bold 14px 'Inter', sans-serif";
+                    // Highlight Active
+                    if (x === activeX && y === activeY) {
+                        ctx.fillStyle = "#f59e0b"; // Orange
+                        ctx.fillRect(drawX, drawY, cellSize, cellSize);
+                        ctx.fillStyle = "white";
+                        ctx.font = `bold ${Math.min(14, cellSize/2)}px 'Inter'`;
                     } else {
-                        ctxOut.fillStyle = bgColor;
-                        ctxOut.fillRect(drawX, drawY, displayCellSizeOut, displayCellSizeOut);
-                        ctxOut.fillStyle = textColor;
-                        ctxOut.font = "12px 'Inter', sans-serif";
+                        ctx.fillStyle = bgColor;
+                        ctx.fillRect(drawX, drawY, cellSize, cellSize);
+                        ctx.fillStyle = textColor;
+                        ctx.font = `${Math.min(12, cellSize/2.5)}px 'Inter'`;
                     }
 
-                    ctxOut.strokeRect(drawX, drawY, displayCellSizeOut, displayCellSizeOut);
-                    ctxOut.fillText(val, drawX + displayCellSizeOut/2, drawY + displayCellSizeOut/2);
+                    ctx.strokeRect(drawX, drawY, cellSize, cellSize);
+                    ctx.fillText(val, drawX + cellSize/2, drawY + cellSize/2);
                 }
             }
         }
 
-        // --- KHỞI TẠO & LISTENERS ---
+        // 4. INTERACTION
+        function drawAll(mouseX = -1, mouseY = -1) {
+            // Draw Input (Static)
+            drawGrid(ctxIn, config.inputData, config.inputSize, null);
+
+            // Draw Conv (Static base)
+            drawGrid(ctxConv, config.convData, config.convData ? config.convData.length : 0, 'convDimDisplay');
+
+            // Draw Pool (Static base)
+            drawGrid(ctxPool, config.poolData, config.poolData ? config.poolData.length : 0, 'poolDimDisplay', -1, -1, true);
+
+            mathPanel.classList.add('hidden');
+            poolOverlay.classList.add('hidden');
+
+            // Handle Input Interaction
+            if (mouseX >= 0 && mouseY >= 0 && config.convData) {
+                const rect = inputCanvas.getBoundingClientRect();
+                const scaleX = inputCanvas.width / rect.width;
+                const scaleY = inputCanvas.height / rect.height;
+                
+                const canvasX = mouseX * scaleX;
+                const canvasY = mouseY * scaleY;
+
+                const paddedSize = config.inputSize + 2 * config.padding;
+                const inputCellSize = inputCanvas.width / config.inputSize; // Visual Input Size
+
+                // Map mouse to grid
+                const gridX = Math.floor(canvasX / inputCellSize);
+                const gridY = Math.floor(canvasY / inputCellSize);
+                
+                // Logic to snap kernel on input
+                // Note: Visual input doesn't show padding, so we simulate coordinates
+                // Kernel Top-Left relative to unpadded input:
+                // We want to find the output pixel (convX, convY) that corresponds to mouse position
+                // Center the kernel on mouse? Or top-left? Top-left snapping is easier to standard conv logic.
+                
+                // Let's iterate all conv outputs to see which one's receptive field covers the mouse
+                // Simple approach: Reverse map.
+                // Output(cx, cy) corresponds to Input Window starting at:
+                // startX = cx * stride - padding
+                // startY = cy * stride - padding
+                
+                // Find the closest valid kernel start position
+                // Valid starts: -padding, -padding + stride, ...
+                
+                // Let's simplify: Highlight based on Conv Grid Index
+                // User selects a Conv Output Pixel -> Show Input Window & Pool Window
+                // But user is hovering Input.
+                // Let's assume user hovers top-left of kernel on input.
+                
+                // Effective Stride Grid on Input
+                const pad = config.padding;
+                const stride = config.stride;
+                
+                // Mouse is at gridX, gridY.
+                // Closest kernel start (in padded coords):
+                // kx_padded = floor((gridX + pad) / stride) * stride
+                // real_start_x = kx_padded - pad
+                
+                const kx_padded = Math.floor((gridX + pad) / stride) * stride;
+                const ky_padded = Math.floor((gridY + pad) / stride) * stride;
+                
+                const real_start_x = kx_padded - pad;
+                const real_start_y = ky_padded - pad;
+                
+                // Calculate active conv index
+                const activeConvX = kx_padded / stride;
+                const activeConvY = ky_padded / stride;
+                
+                // Check bounds of Conv Output
+                const convDim = config.convData.length;
+                if(activeConvX >= 0 && activeConvX < convDim && activeConvY >= 0 && activeConvY < convDim) {
+                    
+                    // 1. Highlight Input Window
+                    ctxIn.strokeStyle = "#7c3aed"; // Violet
+                    ctxIn.lineWidth = 3;
+                    
+                    // Convert padded coords back to canvas coords
+                    // Canvas starts at 0,0. Padded -pad is outside.
+                    // We only draw visible part.
+                    const visX = Math.max(0, real_start_x) * inputCellSize;
+                    const visY = Math.max(0, real_start_y) * inputCellSize;
+                    const visW = Math.min(config.kernelSize, config.inputSize - real_start_x) * inputCellSize; // Rough approx
+                    
+                    // Correct approach: Stroke the theoretical window even if outside
+                    const pxX = real_start_x * inputCellSize;
+                    const pxY = real_start_y * inputCellSize;
+                    const pxW = config.kernelSize * inputCellSize;
+                    
+                    ctxIn.strokeRect(pxX, pxY, pxW, pxW);
+                    ctxIn.fillStyle = "rgba(124, 58, 237, 0.1)";
+                    ctxIn.fillRect(pxX, pxY, pxW, pxW);
+
+                    // 2. Highlight Conv Pixel
+                    drawGrid(ctxConv, config.convData, convDim, null, activeConvX, activeConvY);
+
+                    // 3. Highlight Pooling Window (on Conv Canvas)
+                    // Pool(px, py) covers Conv pixels: 
+                    // [px*pS, py*pS] to [px*pS + pK, py*pS + pK]
+                    // Reverse: activeConvX belongs to which Pool?
+                    // activeConvX is inside window of Pool(px, py) if:
+                    // px = floor(activeConvX / poolStride)
+                    
+                    const activePoolX = Math.floor(activeConvX / config.poolStride);
+                    const activePoolY = Math.floor(activeConvY / config.poolStride);
+                    
+                    const poolDim = config.poolData.length;
+                    
+                    if(activePoolX >= 0 && activePoolX < poolDim && activePoolY >= 0 && activePoolY < poolDim) {
+                        // Draw box on Conv Canvas representing Pool Window
+                        const convCellSize = convCanvas.width / convDim;
+                        const poolWinX = activePoolX * config.poolStride * convCellSize;
+                        const poolWinY = activePoolY * config.poolStride * convCellSize;
+                        const poolWinW = config.poolSize * convCellSize;
+                        
+                        // Use Overlay div for crisp border
+                        poolOverlay.classList.remove('hidden');
+                        poolOverlay.style.left = `${poolWinX}px`;
+                        poolOverlay.style.top = `${poolWinY}px`;
+                        poolOverlay.style.width = `${poolWinW}px`;
+                        poolOverlay.style.height = `${poolWinW}px`;
+
+                        // 4. Highlight Pool Pixel
+                        drawGrid(ctxPool, config.poolData, poolDim, null, activePoolX, activePoolY, true);
+                    }
+
+                    // 5. Show Math
+                    showMath(activeConvX, activeConvY);
+                }
+            }
+        }
+
+        function showMath(cx, cy) {
+            mathPanel.classList.remove('hidden');
+            let formula = "Sum = ";
+            let sum = 0;
+            
+            // Reconstruct padding logic for display
+            const pad = config.padding;
+            const startX = cx * config.stride - pad;
+            const startY = cy * config.stride - pad;
+
+            for(let ky=0; ky<config.kernelSize; ky++) {
+                for(let kx=0; kx<config.kernelSize; kx++) {
+                    const ix = startX + kx;
+                    const iy = startY + ky;
+                    let val = 0;
+                    if(ix >=0 && ix < config.inputSize && iy >=0 && iy < config.inputSize) {
+                        val = config.inputData[iy][ix];
+                    }
+                    const w = config.kernelData[ky][kx];
+                    sum += val * w;
+                    
+                    if(ky>0 || kx>0) formula += " + ";
+                    formula += `<span class="bg-white px-1 rounded border border-slate-100">(${val}×${w})</span>`;
+                }
+            }
+            mathFormula.innerHTML = formula;
+            mathResult.innerHTML = `= <span class="text-blue-600">${sum}</span>`;
+        }
+
+
+        // 5. LISTENERS
         initInputData();
-        initKernelData();
-        calculateOutputData();
-        draw(); // Vẽ lần đầu
+        initKernelData(); // triggers calc & draw
 
         inputCanvas.addEventListener('mousemove', (e) => {
             const rect = inputCanvas.getBoundingClientRect();
-            draw(e.clientX - rect.left, e.clientY - rect.top);
+            drawAll(e.clientX - rect.left, e.clientY - rect.top);
         });
-        inputCanvas.addEventListener('mouseleave', () => draw(-1, -1));
+        inputCanvas.addEventListener('mouseleave', () => drawAll(-1, -1));
 
-        document.getElementById('strideRange').addEventListener('input', (e) => {
+        kernelRange.addEventListener('input', (e) => {
+            config.kernelSize = parseInt(e.target.value);
+            kernelVal.innerText = config.kernelSize;
+            initKernelData(); 
+            // initKernel calls calc & draw
+        });
+
+        strideRange.addEventListener('input', (e) => {
             config.stride = parseInt(e.target.value);
-            document.getElementById('strideVal').innerText = config.stride;
-            calculateOutputData(); // Tính lại khi cấu trúc thay đổi
-            draw(-1, -1);
+            strideVal.innerText = config.stride;
+            calculatePipeline();
+            drawAll();
         });
 
-        document.getElementById('padRange').addEventListener('input', (e) => {
+        padRange.addEventListener('input', (e) => {
             config.padding = parseInt(e.target.value);
-            document.getElementById('padVal').innerText = config.padding;
-            calculateOutputData(); // Tính lại khi cấu trúc thay đổi
-            draw(-1, -1);
+            padVal.innerText = config.padding;
+            calculatePipeline();
+            drawAll();
         });
 
-        // --- LOGIC BIỂU ĐỒ (Chart.js) ---
+        // Initialize Charts & Mermaid
         const ctxChart = document.getElementById('weightChart').getContext('2d');
         new Chart(ctxChart, {
             type: 'bar',
@@ -739,8 +835,7 @@
                 }
             }
         });
-
-        // Khởi tạo Mermaid
+        
         mermaid.initialize({ startOnLoad: true, theme: 'neutral' });
     </script>
 </body>
